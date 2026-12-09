@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Catatan No Pelanggan</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#f6f7f9;--card:#fff;--tx:#1b1f24;--mute:#6b7280;--bd:#e3e6ea;--pln:#d99a00;--tv:#2563eb;--danger:#dc2626;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171a;--card:#1e2226;--tx:#eef0f2;--mute:#9aa3ad;--bd:#2f353b;--pln:#f0b429;--tv:#6ea0ff;--danger:#f87171;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171a;--card:#1e2226;--tx:#eef0f2;--mute:#9aa3ad;--bd:#2f353b;--pln:#f0b429;--tv:#6ea0ff;--danger:#f87171;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}
+.tab{flex:1;padding:11px;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:12px;font:inherit;font-weight:600;cursor:pointer}
+.tab.on{border-color:var(--ac);box-shadow:inset 0 0 0 1px var(--ac);color:var(--ac)}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px}
+label:first-child{margin-top:0}
+input,select{width:100%;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+input:focus,select:focus{outline:2px solid var(--ac);outline-offset:0}
+.row{display:flex;gap:8px;margin-top:14px}
+button.p{flex:1;padding:12px;border:0;border-radius:10px;background:var(--ac);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+button.g{padding:12px 16px;border:1px solid var(--bd);border-radius:10px;background:transparent;color:var(--tx);font:inherit;cursor:pointer}
+.err{color:var(--danger);font-size:13px;min-height:18px;margin-top:6px}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--bd)}
+.item:first-child{border-top:0}
+.meta{min-width:0}
+.lbl{font-weight:600;overflow-wrap:anywhere}
+.no{font-size:18px;letter-spacing:.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sub{font-size:13px;color:var(--mute);overflow-wrap:anywhere}
+.acts{display:flex;gap:6px;flex-shrink:0}
+.acts button{padding:7px 10px;border:1px solid var(--bd);border-radius:8px;background:transparent;color:var(--tx);font:inherit;font-size:13px;cursor:pointer}
+.acts .del{color:var(--danger)}
+.acts .conf{background:var(--danger);color:#fff;border-color:var(--danger)}
+.empty{color:var(--mute);text-align:center;padding:18px 0}
+textarea{width:100%;min-height:90px;padding:11px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cnt{font-size:13px;color:var(--mute)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<main>
+  <h1>Catatan No Pelanggan</h1>
+  <div class="tabs">
+    <button class="tab" id="t-pln" type="button">⚡ PLN</button>
+    <button class="tab" id="t-tv" type="button">📺 TV</button>
+  </div>
+
+  <div class="card">
+    <label for="f-label" id="l-label">Label</label>
+    <input id="f-label" maxlength="60" autocomplete="off">
+    <div id="prov-wrap" hidden>
+      <label for="f-prov">Provider TV</label>
+      <select id="f-prov">
+        <option>IndiHome</option><option>First Media</option><option>MNC Vision</option>
+        <option>Transvision</option><option>Nex Parabola</option><option>K-Vision</option>
+        <option>Orange TV</option><option>Lainnya</option>
+      </select>
+    </div>
+    <label for="f-no" id="l-no">Nomor pelanggan</label>
+    <input id="f-no" inputmode="numeric" maxlength="30" autocomplete="off">
+    <label for="f-note">Catatan (opsional)</label>
+    <input id="f-note" maxlength="120" autocomplete="off">
+    <div class="err" id="err"></div>
+    <div class="row">
+      <button class="p" id="save" type="button">Simpan</button>
+      <button class="g" id="cancel" type="button" hidden>Batal</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="top"><strong id="list-title">Daftar</strong><span class="cnt" id="cnt"></span></div>
+    <input id="q" type="search" placeholder="Cari label atau nomor…" autocomplete="off">
+    <div id="list"></div>
+  </div>
+
+  <div class="card">
+    <strong>Cadangan data</strong>
+    <div class="sub" style="margin:4px 0 10px">Salin cadangan, lalu simpan di catatan atau chat sendiri. Untuk memulihkan, tempel teksnya di kotak ini.</div>
+    <textarea id="bk-text" placeholder="Teks cadangan muncul di sini, atau tempel di sini untuk memulihkan…"></textarea>
+    <div class="row">
+      <button class="p" id="bk-copy" type="button">Salin cadangan</button>
+      <button class="g" id="bk-restore" type="button">Pulihkan</button>
+    </div>
+  </div>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var KEY = "catatan-pelanggan-v1";
+  var data = { pln: [], tv: [] };
+  var tab = "pln", editId = null, confirmId = null;
+  var $ = function(id){ return document.getElementById(id); };
+
+  try {
+    var raw = localStorage.getItem(KEY);
+    if (raw) { var p = JSON.parse(raw); if (p && p.pln && p.tv) data = p; }
+  } catch (e) {}
+
+  function persist(){ try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {} }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function toast(m){ var t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function(){ t.classList.remove("show"); }, 1500); }
+
+  function setTab(t){
+    tab = t; editId = null; confirmId = null;
+    document.documentElement.style.setProperty("--ac", t === "pln" ? "var(--pln)" : "var(--tv)");
+    $("t-pln").classList.toggle("on", t === "pln");
+    $("t-tv").classList.toggle("on", t === "tv");
+    $("prov-wrap").hidden = t !== "tv";
+    $("f-label").placeholder = t === "pln" ? "mis. Rumah, Kontrakan, Toko" : "mis. Rumah, Kamar";
+    $("l-no").textContent = t === "pln" ? "ID pelanggan / no meter PLN" : "Nomor pelanggan TV";
+    $("f-no").placeholder = t === "pln" ? "12 digit ID pelanggan" : "";
+    $("list-title").textContent = t === "pln" ? "Daftar PLN" : "Daftar TV";
+    resetForm(); render();
+  }
+
+  function resetForm(){
+    editId = null;
+    $("f-label").value = ""; $("f-no").value = ""; $("f-note").value = ""; $("f-prov").selectedIndex = 0;
+    $("err").textContent = ""; $("save").textContent = "Simpan"; $("cancel").hidden = true;
+  }
+
+  function save(){
+    var label = $("f-label").value.trim(), no = $("f-no").value.replace(/\s+/g, ""), note = $("f-note").value.trim();
+    if (!label) { $("err").textContent = "Label wajib diisi."; return; }
+    if (!no) { $("err").textContent = "Nomor pelanggan wajib diisi."; return; }
+    if (tab === "pln" && !/^\d{11,12}$/.test(no)) {
+      if (!/^\d+$/.test(no)) { $("err").textContent = "Nomor PLN hanya berisi angka."; return; }
+    }
+    var dup = data[tab].some(function(x){ return x.no === no && x.id !== editId; });
+    if (dup) { $("err").textContent = "Nomor ini sudah tercatat."; return; }
+    var item = { id: editId || String(Date.now()), label: label, no: no, note: note, prov: tab === "tv" ? $("f-prov").value : "" };
+    if (editId) { data[tab] = data[tab].map(function(x){ return x.id === editId ? item : x; }); toast("Diperbarui"); }
+    else { data[tab].unshift(item); toast("Tersimpan"); }
+    persist(); resetForm(); render();
+  }
+
+  function render(){
+    var q = $("q").value.trim().toLowerCase();
+    var items = data[tab].filter(function(x){ return !q || (x.label + " " + x.no + " " + x.note + " " + x.prov).toLowerCase().indexOf(q) > -1; });
+    $("cnt").textContent = data[tab].length + " tercatat";
+    if (!items.length) { $("list").innerHTML = '<div class="empty">' + (data[tab].length ? "Tidak ada hasil." : "Belum ada catatan.") + "</div>"; return; }
+    $("list").innerHTML = items.map(function(x){
+      var sub = [x.prov, x.note].filter(Boolean).join(" · ");
+      return '<div class="item"><div class="meta"><div class="lbl">' + esc(x.label) + '</div><div class="no">' + esc(x.no) + '</div>' +
+        (sub ? '<div class="sub">' + esc(sub) + '</div>' : "") + '</div><div class="acts">' +
+        '<button data-a="copy" data-id="' + x.id + '">Salin</button>' +
+        '<button data-a="edit" data-id="' + x.id + '">Ubah</button>' +
+        '<button class="del' + (confirmId === x.id ? " conf" : "") + '" data-a="del" data-id="' + x.id + '">' + (confirmId === x.id ? "Yakin?" : "Hapus") + '</button></div></div>';
+    }).join("");
+  }
+
+  function copy(text, msg){
+    function done(){ toast(msg || "Nomor disalin"); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fallback);
+    } else fallback();
+    function fallback(){
+      var t = document.createElement("textarea"); t.value = text; document.body.appendChild(t); t.select();
+      try { document.execCommand("copy"); done(); } catch (e) { toast("Gagal menyalin"); }
+      document.body.removeChild(t);
+    }
+  }
+
+  $("list").addEventListener("click", function(e){
+    var b = e.target.closest("button"); if (!b) return;
+    var id = b.getAttribute("data-id"), a = b.getAttribute("data-a");
+    var it = data[tab].filter(function(x){ return x.id === id; })[0]; if (!it) return;
+    if (a === "copy") copy(it.no);
+    else if (a === "edit") {
+      editId = id; confirmId = null;
+      $("f-label").value = it.label; $("f-no").value = it.no; $("f-note").value = it.note;
+      if (it.prov) $("f-prov").value = it.prov;
+      $("save").textContent = "Perbarui"; $("cancel").hidden = false; $("err").textContent = "";
+      window.scrollTo({ top: 0, behavior: "smooth" }); render();
+    } else if (a === "del") {
+      if (confirmId === id) { data[tab] = data[tab].filter(function(x){ return x.id !== id; }); confirmId = null; persist(); toast("Dihapus"); }
+      else { confirmId = id; setTimeout(function(){ if (confirmId === id) { confirmId = null; render(); } }, 3000); }
+      render();
+    }
+  });
+
+  $("t-pln").onclick = function(){ setTab("pln"); };
+  $("t-tv").onclick = function(){ setTab("tv"); };
+  $("save").onclick = save;
+  $("cancel").onclick = function(){ resetForm(); render(); };
+  $("q").addEventListener("input", render);
+  $("f-no").addEventListener("keydown", function(e){ if (e.key === "Enter") save(); });
+
+  $("bk-copy").onclick = function(){
+    var s = JSON.stringify(data);
+    $("bk-text").value = s;
+    copy(s, "Cadangan disalin");
+  };
+  $("bk-restore").onclick = function(){
+    var t = $("bk-text").value.trim(), p;
+    if (!t) { toast("Tempel teks cadangan dulu"); return; }
+    try { p = JSON.parse(t); } catch (e) { toast("Teks cadangan tidak valid"); return; }
+    if (!p || !Array.isArray(p.pln) || !Array.isArray(p.tv)) { toast("Format tidak dikenali"); return; }
+    var added = 0;
+    ["pln", "tv"].forEach(function(k){
+      p[k].forEach(function(x){
+        if (!x || !x.no || !x.label) return;
+        var no = String(x.no);
+        if (data[k].some(function(y){ return y.no === no; })) return;
+        data[k].push({ id: String(Date.now()) + Math.random().toString(36).slice(2, 6), label: String(x.label), no: no, note: String(x.note || ""), prov: String(x.prov || "") });
+        added++;
+      });
+    });
+    persist(); render(); $("bk-text").value = "";
+    toast(added + " catatan ditambahkan");
+  };
+
+  setTab("pln");
+})();
+</script>
+</body>
+</html>

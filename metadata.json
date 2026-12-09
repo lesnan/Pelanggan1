@@ -1,0 +1,6 @@
+{
+  "name": "Catatan Pelanggan",
+  "description": "Aplikasi pencatat nomor pelanggan PLN dan TV berlangganan dengan pencarian cepat, salin sekali ketuk, dan cadangan JSON offline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
